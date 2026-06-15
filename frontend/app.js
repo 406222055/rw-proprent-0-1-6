@@ -160,6 +160,12 @@ function renderRentalPicker() {
     : '<div class="empty">暂无可租道具</div>';
 }
 
+function calculateRentalDays(startDate, endDate) {
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+  return Math.max(1, Math.floor((end - start) / 86400000) + 1);
+}
+
 function renderRentals() {
   document.querySelector('#rentalCards').innerHTML = state.rentals.length
     ? state.rentals
@@ -178,10 +184,21 @@ function renderRentals() {
           <span>${rental.items.map((item) => `${item.propName} x${item.quantity}`).join('，')}</span>
           <span>租金 <span class="money">${money(rental.rentTotal)}</span>，押金 <span class="money">${money(rental.depositTotal)}</span>，赔付 <span class="money">${money(rental.compensationTotal)}</span></span>
         </div>
+        <div class="card-actions">
+          <button class="secondary-action print-btn" data-rental-id="${rental.id}">打印</button>
+        </div>
       </article>`
         )
         .join('')
     : '<div class="empty">暂无租赁单</div>';
+
+  document.querySelectorAll('.print-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rentalId = btn.dataset.rentalId;
+      openPrintView(rentalId);
+    });
+  });
 }
 
 function renderReturns() {
@@ -286,6 +303,163 @@ async function handleReturnSubmit(event) {
   await loadData();
 }
 
+function renderPrintContent(rental) {
+  const days = calculateRentalDays(rental.startDate, rental.endDate);
+  const statusText = rental.status === 'returned' ? '已归还' : '租借中';
+
+  const itemsHtml = rental.items
+    .map(
+      (item, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${item.propName}</td>
+        <td class="num">${item.quantity}</td>
+        <td class="money">${money(item.dailyRate)}</td>
+        <td class="num">${item.days || days}</td>
+        <td class="money">${money(item.rentAmount)}</td>
+        <td class="money">${money(item.depositAmount)}</td>
+      </tr>`
+    )
+    .join('');
+
+  return `
+    <div class="print-page">
+      <header class="print-header">
+        <div class="print-title">
+          <h1>道具租赁确认单</h1>
+          <div class="print-subtitle">PropRent 影视道具租赁</div>
+        </div>
+        <div class="print-order-info">
+          <div><strong>单号：</strong>${rental.orderNo}</div>
+          <div><strong>状态：</strong>${statusText}</div>
+          <div><strong>打印日期：</strong>${new Date().toLocaleDateString('zh-CN')}</div>
+        </div>
+      </header>
+
+      <section class="print-section">
+        <h2>剧组信息</h2>
+        <div class="info-grid">
+          <div><strong>剧组名称：</strong>${rental.crewName}</div>
+          <div><strong>使用场景：</strong>${rental.sceneName}</div>
+          <div><strong>联系人：</strong>${rental.contactName}</div>
+          <div><strong>联系电话：</strong>${rental.contactPhone}</div>
+        </div>
+      </section>
+
+      <section class="print-section">
+        <h2>租赁信息</h2>
+        <div class="info-grid">
+          <div><strong>开始日期：</strong>${rental.startDate}</div>
+          <div><strong>结束日期：</strong>${rental.endDate}</div>
+          <div><strong>租赁天数：</strong>${days} 天</div>
+        </div>
+      </section>
+
+      <section class="print-section">
+        <h2>道具清单</h2>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width: 6%">序号</th>
+              <th style="width: 30%">道具名称</th>
+              <th style="width: 10%">数量</th>
+              <th style="width: 14%">日租金</th>
+              <th style="width: 10%">天数</th>
+              <th style="width: 15%">租金小计</th>
+              <th style="width: 15%">押金小计</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsHtml}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="print-section">
+        <h2>费用汇总</h2>
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>日租金合计</span>
+            <span class="money">${money(rental.rentTotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span>押金收取</span>
+            <span class="money">${money(rental.depositTotal)}</span>
+          </div>
+          ${
+            rental.compensationTotal > 0
+              ? `
+          <div class="summary-row">
+            <span>赔付金额</span>
+            <span class="money">${money(rental.compensationTotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span>已收赔付</span>
+            <span class="money">${money(rental.paidTotal || 0)}</span>
+          </div>`
+              : ''
+          }
+          <div class="summary-row total">
+            <span>应收总计（租金 + 押金）</span>
+            <span class="money">${money(rental.rentTotal + rental.depositTotal)}</span>
+          </div>
+        </div>
+      </section>
+
+      ${
+        rental.note
+          ? `
+      <section class="print-section">
+        <h2>备注</h2>
+        <div class="note-text">${rental.note}</div>
+      </section>`
+          : ''
+      }
+
+      <footer class="print-footer">
+        <div class="sign-area">
+          <div><strong>承租方签字：</strong>________________</div>
+          <div><strong>出租方签字：</strong>________________</div>
+          <div><strong>日期：</strong>________________</div>
+        </div>
+      </footer>
+    </div>
+  `;
+}
+
+function openPrintView(rentalId) {
+  const rental = state.rentals.find((r) => r.id === rentalId);
+  if (!rental) {
+    toast('租赁单不存在');
+    return;
+  }
+
+  document.querySelector('#printContent').innerHTML = renderPrintContent(rental);
+  document.querySelector('#printView').classList.add('active');
+}
+
+function closePrintView() {
+  document.querySelector('#printView').classList.remove('active');
+}
+
+function triggerPrint() {
+  window.print();
+}
+
+function bindPrintEvents() {
+  document.querySelector('#printCloseBtn').addEventListener('click', closePrintView);
+  document.querySelector('#printActionBtn').addEventListener('click', triggerPrint);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const printView = document.querySelector('#printView');
+      if (printView.classList.contains('active')) {
+        closePrintView();
+      }
+    }
+  });
+}
+
 function bindForms() {
   document.querySelector('#refreshBtn').addEventListener('click', loadData);
   document.querySelector('#propForm').addEventListener('submit', (event) => {
@@ -298,4 +472,5 @@ function bindForms() {
 
 bindNavigation();
 bindForms();
+bindPrintEvents();
 loadData().catch((error) => toast(error.message));

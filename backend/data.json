@@ -9,7 +9,7 @@
       "dailyRate": 260,
       "deposit": 2000,
       "stockTotal": 2,
-      "stockAvailable": 2,
+      "stockAvailable": 1,
       "conditionNote": "外壳做旧，镜头盖可拆",
       "status": "available",
       "createdAt": "2026-06-15T00:00:00.000Z"
@@ -23,7 +23,7 @@
       "dailyRate": 180,
       "deposit": 900,
       "stockTotal": 4,
-      "stockAvailable": 4,
+      "stockAvailable": 2,
       "conditionNote": "椅背左侧有轻微划痕",
       "status": "available",
       "createdAt": "2026-06-15T00:00:00.000Z"
@@ -37,11 +37,74 @@
       "dailyRate": 80,
       "deposit": 300,
       "stockTotal": 8,
-      "stockAvailable": 8,
+      "stockAvailable": 5,
       "conditionNote": "安全软质道具，不开刃",
       "status": "available",
       "createdAt": "2026-06-15T00:00:00.000Z"
     }
   ],
-  "rentals": []
+  "rentals": [
+    {
+      "id": "rental-mqet9qai-v0v3im",
+      "orderNo": "RO20260615001",
+      "crewName": "北城夜戏剧组",
+      "contactName": "张制片",
+      "contactPhone": "13800138000",
+      "sceneName": "咖啡馆内景",
+      "startDate": "2026-06-15",
+      "endDate": "2026-06-20",
+      "status": "rented",
+      "rentTotal": 5160,
+      "depositTotal": 4700,
+      "compensationTotal": 0,
+      "paidTotal": 0,
+      "note": "",
+      "createdAt": "2026-06-15T06:07:20.154Z",
+      "returnedAt": null,
+      "items": [
+        {
+          "id": "item-mqet9qai-kmryb1",
+          "propId": "prop-camera-01",
+          "propName": "复古手持摄影机",
+          "quantity": 1,
+          "dailyRate": 260,
+          "deposit": 2000,
+          "days": 6,
+          "rentAmount": 1560,
+          "depositAmount": 2000,
+          "returnCondition": "",
+          "damageLevel": "none",
+          "compensationAmount": 0
+        },
+        {
+          "id": "item-mqet9qai-qtxw4r",
+          "propId": "prop-chair-01",
+          "propName": "欧式雕花扶手椅",
+          "quantity": 2,
+          "dailyRate": 180,
+          "deposit": 900,
+          "days": 6,
+          "rentAmount": 2160,
+          "depositAmount": 1800,
+          "returnCondition": "",
+          "damageLevel": "none",
+          "compensationAmount": 0
+        },
+        {
+          "id": "item-mqet9qai-fjepyf",
+          "propId": "prop-sword-01",
+          "propName": "橡胶长剑",
+          "quantity": 3,
+          "dailyRate": 80,
+          "deposit": 300,
+          "days": 6,
+          "rentAmount": 1440,
+          "depositAmount": 900,
+          "returnCondition": "",
+          "damageLevel": "none",
+          "compensationAmount": 0
+        }
+      ]
+    }
+  ]
 }
